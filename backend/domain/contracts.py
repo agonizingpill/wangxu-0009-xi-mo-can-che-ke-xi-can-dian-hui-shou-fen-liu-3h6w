@@ -53,3 +53,18 @@ class Dispatch(Form):
     waybill: Code
     receiver: Label
     checked_count: int = Field(ge=1, le=100)
+
+
+class TrialOpen(Form):
+    material: Material
+    roster_size: int | None = Field(default=None, ge=1, le=200)
+    mat_ids: list[int] | None = Field(default=None, min_length=1, max_length=200)
+
+
+class InspectionEntry(Form):
+    mat_id: int = Field(gt=0)
+    verdict: Literal["clean", "rewash"]
+
+
+class InspectionBatch(Form):
+    inspections: list[InspectionEntry] = Field(min_length=1, max_length=200)

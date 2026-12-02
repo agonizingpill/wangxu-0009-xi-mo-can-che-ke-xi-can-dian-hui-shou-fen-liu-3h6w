@@ -32,3 +32,18 @@ def freeze(conn, materials):
             {key: row[key] for key in ("id", "fold_darkness", "residue_mg")} for row in rows
         ]
     return profiles
+
+
+def references_by_ids(conn, material, reference_ids):
+    if not reference_ids:
+        raise DomainError(409, f"{material} fold line needs its frozen calibration references")
+    rows = conn.execute(
+        "SELECT id,fold_darkness,residue_mg FROM clean_fold_references "
+        "WHERE material=%s AND id = ANY(%s)",
+        (material, list(reference_ids)),
+    ).fetchall()
+    by_id = {row["id"]: row for row in rows}
+    missing = [ref_id for ref_id in reference_ids if ref_id not in by_id]
+    if missing:
+        raise DomainError(409, f"{material} fold line references are no longer complete: {missing[:5]}")
+    return [by_id[ref_id] for ref_id in reference_ids]
